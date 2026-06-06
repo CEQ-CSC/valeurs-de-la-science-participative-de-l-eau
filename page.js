@@ -757,4 +757,214 @@ export default function PageCalculateur() {
       </div>
     </>
   );
+}// ... suite et fin de l'onglet SYNTHÈSE GLOBALE
+                  <RadarChart cx="50%" cy="50%" outerRadius={110} data={resultats.radarData}>
+                    <PolarGrid stroke="#E2E8F0" />
+                    <PolarAngleAxis dataKey="dimension" tick={{ fill: COULEURS.marine, fontSize: 12, fontWeight: 600 }} />
+                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} />
+                    <Radar
+                      name="Impact du projet"
+                      dataKey="score"
+                      stroke={COULEURS.teal}
+                      fill={COULEURS.teal}
+                      fillOpacity={0.25}
+                    />
+                    <Tooltip formatter={(v) => `${v.toFixed(0)} / 100`} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Table récapitulative des scores */}
+              <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col gap-3">
+                <h3 className="text-sm font-bold text-slate-700">Résumé des dimensions de performance</h3>
+                <div className="flex flex-col gap-2">
+                  {[
+                    { nom: 'Économique', score: Math.min(economique.roi / 10, 100).toFixed(0), desc: 'Retour sur investissement et coûts évités', coul: COULEURS.teal },
+                    { nom: 'Scientifique', score: scientifique.scoreScientifique, desc: 'Fiabilité des données et couverture territoriale', coul: COULEURS.vertClair },
+                    { nom: 'Sociale', score: sociale.scoreSocial, desc: 'Mobilisation citoyenne et compétences acquises', coul: COULEURS.bleuCiel },
+                    { nom: 'Politique', score: politique.scorePolitique, desc: 'Légitimité institutionnelle et décisions influencées', coul: COULEURS.vert },
+                  ].map((dim, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <div>
+                        <div className="text-xs font-bold text-slate-800">{dim.nom}</div>
+                        <div className="text-[10px] text-slate-500">{dim.desc}</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-24 bg-slate-200 h-2 rounded-full overflow-hidden">
+                          <div className="h-full rounded-full" style={{ width: `${dim.score}%`, backgroundColor: dim.coul }} />
+                        </div>
+                        <span className="text-xs font-black w-8 text-right" style={{ color: dim.coul }}>{dim.score}/100</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* ════════════════════════════════════════════════════════════
+          RAPPORT NARRATIF EXPORTABLE (Invisible à l'écran, actif au Print)
+        ════════════════════════════════════════════════════════════ */}
+      <section className="print-only rapport-impression max-w-[21cm] mx-auto p-12 bg-white text-slate-800">
+        {/* Entête officielle */}
+        <div className="flex justify-between items-center border-b-2 pb-6" style={{ borderColor: COULEURS.marine }}>
+          <div>
+            <h1 className="text-2xl font-black tracking-tight uppercase" style={{ color: COULEURS.marine, fontFamily: 'Syne' }}>
+              Rapport d'Impact SPE-Eau
+            </h1>
+            <p className="text-xs text-slate-500 mt-1">
+              Généré automatiquement par le Collectif Eau Québec · {new Date().toLocaleDateString('fr-CA')}
+            </p>
+          </div>
+          <div className="text-right">
+            <span className="text-xs font-bold px-3 py-1 bg-slate-100 rounded-md text-slate-700 border border-slate-200">
+              Cadre méthodologique CEQ-2026
+            </span>
+          </div>
+        </div>
+
+        {/* Sommaire Exécutif */}
+        <div className="mt-8 bg-slate-50 rounded-2xl p-6 border border-slate-100">
+          <h2 className="text-base font-bold mb-3" style={{ color: COULEURS.marine, fontFamily: 'Syne' }}>
+            1. Synthèse de la performance globale
+          </h2>
+          <p className="text-xs leading-relaxed text-slate-700">
+            L'évaluation du projet selon le cadre multidimensionnel SPE-Eau démontre une performance globale qualifiée de{' '}
+            <strong style={{ color: interpretation.couleur }}>{interpretation.niveau} {interpretation.emoji}</strong>, 
+            avec un score composite de <strong>{scoreImpactGlobal} / 100</strong>. 
+            Les efforts combinés de coordination et d'engagement citoyen ont permis de générer une valeur sociétale, scientifique et financière majeure pour la gestion intégrée des ressources en eau au Québec.
+          </p>
+
+          <div className="grid grid-cols-4 gap-4 mt-6 text-center">
+            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-sm">
+              <div className="text-lg font-black" style={{ color: COULEURS.marine }}>{formatCAD(valeurTotaleElargie)}</div>
+              <div className="text-[10px] uppercase font-bold text-slate-400 mt-1">Valeur Élargie</div>
+            </div>
+            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-sm">
+              <div className="text-lg font-black" style={{ color: COULEURS.teal }}>{economique.roi.toFixed(0)} %</div>
+              <div className="text-[10px] uppercase font-bold text-slate-400 mt-1">ROI estimé</div>
+            </div>
+            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-sm">
+              <div className="text-lg font-black" style={{ color: COULEURS.vertClair }}>{economique.ratioBeneficeCout.toFixed(1)} : 1</div>
+              <div className="text-[10px] uppercase font-bold text-slate-400 mt-1">Ratio B/C</div>
+            </div>
+            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-sm">
+              <div className="text-lg font-black" style={{ color: COULEURS.or }}>{economique.levierFinancement.toFixed(1)} ×</div>
+              <div className="text-[10px] uppercase font-bold text-slate-400 mt-1">Levier Fin.</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Détails par Dimension */}
+        <div className="mt-8 flex flex-col gap-6">
+          <h2 className="text-base font-bold border-b pb-2" style={{ color: COULEURS.marine, fontFamily: 'Syne' }}>
+            2. Analyse détaillée par axes d'impact
+          </h2>
+
+          {/* Axe Économique */}
+          <div>
+            <h3 className="text-sm font-bold flex justify-between" style={{ color: COULEURS.teal }}>
+              <span>• Axe Économique et Efficacité Budgétaire</span>
+              <span>{formatCAD(economique.valeurBruteTotale)} générés</span>
+            </h3>
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              Le projet démontre une efficacité financière remarquable. La valorisation du travail bénévole (calculée au taux sectoriel de {form.tauxHoraireBenevole} $/h) s'élève à <strong>{formatCAD(economique.valeurBenevole)}</strong>. De plus, l'externalisation de la surveillance citoyenne a permis d'éviter des dépenses institutionnelles de terrain estimées à <strong>{formatCAD(economique.coutTerrainEvite)}</strong> et des frais de traitement en laboratoire accrédité à hauteur de <strong>{formatCAD(economique.coutLaboEvite)}</strong>. Chaque dollar de subvention publique investi a ainsi créé un effet de levier financier de <strong>{economique.levierFinancement.toFixed(2)} ×</strong>.
+            </p>
+          </div>
+
+          {/* Axe Scientifique */}
+          <div>
+            <h3 className="text-sm font-bold flex justify-between" style={{ color: COULEURS.vertClair }}>
+              <span>• Axe Scientifique et Densité de Surveillance</span>
+              <span>Score : {scientifique.scoreScientifique} / 100</span>
+            </h3>
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              Sur le plan technique, l'intégration de <strong>{form.nombreObservationsValides} observations validées</strong> au domaine public pallie de réels manques de données. Le projet atteint un taux de couverture de <strong>{form.pourcentageZonesNonCouvertes} %</strong> dans des zones historiquement exclues des réseaux d'État. Grâce à un protocole strict affichant un taux de conformité de <strong>{form.tauxConformiteProtocoles} %</strong> (RSVL / SurVol Benthos), les données possèdent une valeur de remplacement publique équivalente à l'effort de <strong>{scientifique.equivalentETPGouvernemental} postes d'ingénieurs/techniciens à temps plein</strong>.
+            </p>
+          </div>
+
+          {/* Axe Social */}
+          <div>
+            <h3 className="text-sm font-bold flex justify-between" style={{ color: COULEURS.bleuCiel }}>
+              <span>• Axe Social, Éducatif et Engagement Citoyen</span>
+              <span>Score : {sociale.scoreSocial} / 100</span>
+            </h3>
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              Avec un bassin de <strong>{form.nombreParticipants} participants impliqués</strong>, la mobilisation s'ancre durablement grâce à un taux de rétention inter-saison de <strong>{form.tauxRetentionSaison} %</strong>. Les <strong>{form.heuresFormation} heures de formation</strong> délivrées agissent comme un puissant vecteur d'alphabétisation scientifique. Cette montée en compétences se traduit par un sentiment fort d'efficacité citoyenne évalué à <strong>{form.scoreEfficaciteCitoyenne.toFixed(1)} / 5</strong> sur l'échelle de Likert, signe d'une communauté responsabilisée et engagée.
+            </p>
+          </div>
+
+          {/* Axe Politique */}
+          <div>
+            <h3 className="text-sm font-bold flex justify-between" style={{ color: COULEURS.vert }}>
+              <span>• Axe Politique, Gouvernance et Rayonnement</span>
+              <span>Score : {politique.scorePolitique} / 100</span>
+            </h3>
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              Le projet ne se cantonne pas à la collecte : il influence l'action publique. Les données ont été citées dans <strong>{form.nombreReferencesOfficielle} documents cadres officiels</strong> (Plans Directeurs de l'Eau, politiques municipales) et ont directement orienté <strong>{form.nombreDecisionsInfluencees} décisions réglementaires</strong> locales. L'ancrage institutionnel se matérialise par <strong>{form.nombrePartenariatsFormels} ententes formelles</strong> avec des acteurs régionaux et une présence active sur <strong>{form.nombreInstancesGouvernance} instances de concertation</strong>.
+            </p>
+          </div>
+        </div>
+
+        {/* Tableau récapitulatif des variables */}
+        <div className="mt-8">
+          <h2 className="text-base font-bold mb-3" style={{ color: COULEURS.marine, fontFamily: 'Syne' }}>
+            3. Métriques d'entrée de référence (Inputs)
+          </h2>
+          <table className="w-full text-left text-[10px] border-collapse">
+            <thead>
+              <tr className="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-300">
+                <th className="p-2">Indicateur source</th>
+                <th className="p-2 text-right">Valeur déclarée</th>
+                <th className="p-2 text-right">Paramètre de calcul</th>
+                <th className="p-2 text-right">Valeur unitaire</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-600">
+              <tr>
+                <td className="p-2 font-medium">Bassin de bénévoles formés</td>
+                <td className="p-2 text-right font-bold">{form.nombreBenevoles} pers.</td>
+                <td className="p-2 text-right">Volume annuel moyen</td>
+                <td className="p-2 text-right">{form.heuresParBenevole} h / an</td>
+              </tr>
+              <tr>
+                <td className="p-2 font-medium">Campagnes de terrain annuelles</td>
+                <td className="p-2 text-right font-bold">{form.nombreSorties} sorties</td>
+                <td className="p-2 text-right">Coût estimé remplacement pro</td>
+                <td className="p-2 text-right">{form.coutSortieProfessionnelle} $ / sortie</td>
+              </tr>
+              <tr>
+                <td className="p-2 font-medium">Données physico-chimiques / biologiques</td>
+                <td className="p-2 text-right font-bold">{form.nombreObservationsValides} obs.</td>
+                <td className="p-2 text-right">Frais d'analyses labo évités</td>
+                <td className="p-2 text-right">{form.coutParametreLabo} $ / param.</td>
+              </tr>
+              <tr>
+                <td className="p-2 font-medium">Financement externe injecté</td>
+                <td className="p-2 text-right font-bold">{formatCAD(form.subventionRecue)}</td>
+                <td className="p-2 text-right">Frais d'animation & kits</td>
+                <td className="p-2 text-right">{formatCAD(form.coutCoordination + form.coutEquipement)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* Section signatures / Validation */}
+        <div className="mt-12 pt-8 border-t border-slate-200 grid grid-cols-2 gap-8 text-[11px] text-slate-500">
+          <div>
+            <p className="font-bold uppercase text-slate-700">Analyste / Responsable du projet</p>
+            <div className="mt-8 border-b border-dashed border-slate-300 h-6" />
+            <p className="mt-1">Collectif Eau Québec — Organisation affiliée</p>
+          </div>
+          <div className="text-right">
+            <p className="font-bold uppercase text-slate-700">Validation Méthodologique</p>
+            <p className="mt-4 italic">Conforme au modèle d'évaluation multidimensionnel SPE-Eau.</p>
+            <p className="text-[10px] mt-1 text-slate-400">Calculs basés sur les données sectorielles Statistique Canada & MELCCFP 2024.</p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
