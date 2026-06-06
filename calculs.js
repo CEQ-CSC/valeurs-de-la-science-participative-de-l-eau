@@ -2,72 +2,48 @@
  * calculs.js — Moteur de calcul de la valeur des projets de science participative de l'eau
  * Collectif Eau Québec (CEQ) — 2026
  *
- * Couvre les 4 dimensions de valeur :
- *   1. Valeur économique (bénévolat, coûts évités, ROI)
- *   2. Valeur scientifique (observations, couverture, densité)
- *   3. Valeur sociale et éducative (participants, formation, rétention)
- *   4. Valeur politique et institutionnelle (influence, partenariats)
- *
- * Sources des taux de référence :
- *   - Statistique Canada / MELCCFP (taux bénévolat sectoriel environnement Québec 2024)
- *   - Water Rangers Business Case Toolkit
- *   - Protocoles CEQ : RSVL, SurVol Benthos
+ * Versions corrigée pour éviter les scores à 0 et optimiser les graphiques.
  */
 
 // ─────────────────────────────────────────────
 // CONSTANTES DE RÉFÉRENCE (contexte québécois)
 // ─────────────────────────────────────────────
 export const TAUX_REFERENCE = {
-  // Taux horaire équivalent bénévole — technicien environnement, Québec 2024
-  benevoleHoraire: 25,
-
-  // Coût d'une sortie terrain avec consultant/technicien professionnel (transport + temps)
-  sortieProfessionnelle: 150,
-
-  // Coût moyen d'un paramètre en laboratoire commercial accrédité (MDDELCC list)
-  parametreLaboratoire: 45,
-
-  // Valeur unitaire d'une observation valide intégrée à une base de données publique
-  observationUnitaire: 45,
-
-  // Coût annuel estimé d'un poste équivalent gouvernemental pour même couverture
-  coutEquivalentGouvernemental: 85000,
+  benevoleHoraire: 25, // Taux horaire équivalent bénévole (technicien env. Québec)
+  sortieProfessionnelle: 150, // Coût d'une sortie terrain avec consultant
+  parametreLaboratoire: 45, // Coût moyen d'un paramètre en labo commercial
+  observationUnitaire: 45, // Valeur d'une observation valide en base publique
+  coutEquivalentGouvernemental: 85000, // Coût ETP gouvernemental équivalent
 };
 
 // ─────────────────────────────────────────────
 // VALEURS PAR DÉFAUT — Exemple projet type CEQ
 // ─────────────────────────────────────────────
 export const VALEURS_DEFAUT = {
-  // A — Capital humain (bénévolat)
   nombreBenevoles: 30,
   heuresParBenevole: 12,
   tauxHoraireBenevole: TAUX_REFERENCE.benevoleHoraire,
 
-  // B — Coûts évités
   nombreSorties: 40,
   coutSortieProfessionnelle: TAUX_REFERENCE.sortieProfessionnelle,
   nombreParametres: 6,
   coutParametreLabo: TAUX_REFERENCE.parametreLaboratoire,
 
-  // C — Investissements (coûts de fonctionnement)
   coutEquipement: 3000,
   coutCoordination: 12000,
   subventionRecue: 20000,
 
-  // D — Valeur scientifique
   nombreObservationsValides: 1200,
   pourcentageZonesNonCouvertes: 65,
   tauxConformiteProtocoles: 88,
   nombrePublications: 2,
 
-  // E — Valeur sociale et éducative
   nombreParticipants: 45,
   heuresFormation: 16,
   tauxRetentionSaison: 72,
-  scoreEfficaciteCitoyenne: 3.8, // sur 5
-  diversiteAge: 4, // sur 5 (groupes d'âge représentés)
+  scoreEfficaciteCitoyenne: 3.8,
+  diversiteAge: 4,
 
-  // F — Valeur politique et institutionnelle
   nombreReferencesOfficielle: 3,
   nombreDecisionsInfluencees: 1,
   nombrePartenariatsFormels: 4,
@@ -78,60 +54,33 @@ export const VALEURS_DEFAUT = {
 // ─────────────────────────────────────────────
 // DIMENSION 1 — VALEUR ÉCONOMIQUE
 // ─────────────────────────────────────────────
-
-/**
- * Calcule la valeur équivalente du temps bénévole (méthode salariale)
- */
 export function calculerValeurBenevole({ nombreBenevoles, heuresParBenevole, tauxHoraireBenevole }) {
-  return nombreBenevoles * heuresParBenevole * tauxHoraireBenevole;
+  return (Number(nombreBenevoles) || 0) * (Number(heuresParBenevole) || 0) * (Number(tauxHoraireBenevole) || 0);
 }
 
-/**
- * Calcule les coûts de terrain évités
- */
 export function calculerCoutTerrainEvite({ nombreSorties, coutSortieProfessionnelle }) {
-  return nombreSorties * coutSortieProfessionnelle;
+  return (Number(nombreSorties) || 0) * (Number(coutSortieProfessionnelle) || 0);
 }
 
-/**
- * Calcule les coûts de laboratoire évités
- */
 export function calculerCoutLaboEvite({ nombreSorties, nombreParametres, coutParametreLabo }) {
-  return nombreSorties * nombreParametres * coutParametreLabo;
+  return (Number(nombreSorties) || 0) * (Number(nombreParametres) || 0) * (Number(coutParametreLabo) || 0);
 }
 
-/**
- * Calcule les coûts totaux de fonctionnement (investissements)
- */
 export function calculerCoutsFonctionnement({ coutEquipement, coutCoordination }) {
-  return coutEquipement + coutCoordination;
+  return (Number(coutEquipement) || 0) * (Number(coutCoordination) || 0);
 }
 
-/**
- * Calcule la valeur économique complète
- */
 export function calculerValeurEconomique(inputs) {
   const valeurBenevole = calculerValeurBenevole(inputs);
   const coutTerrainEvite = calculerCoutTerrainEvite(inputs);
   const coutLaboEvite = calculerCoutLaboEvite(inputs);
   const valeurBruteTotale = valeurBenevole + coutTerrainEvite + coutLaboEvite;
 
-  const coutsFonctionnement = calculerCoutsFonctionnement(inputs);
+  const coutsFonctionnement = (Number(inputs.coutEquipement) || 0) + (Number(inputs.coutCoordination) || 0);
 
-  // ROI = (Valeur générée - Coûts) / Coûts × 100
-  const roi = coutsFonctionnement > 0
-    ? ((valeurBruteTotale - coutsFonctionnement) / coutsFonctionnement) * 100
-    : 0;
-
-  // Ratio bénéfice-coût
-  const ratioBeneficeCout = coutsFonctionnement > 0
-    ? valeurBruteTotale / coutsFonctionnement
-    : 0;
-
-  // Levier de financement (sur subvention reçue seulement)
-  const levierFinancement = inputs.subventionRecue > 0
-    ? valeurBruteTotale / inputs.subventionRecue
-    : 0;
+  const roi = coutsFonctionnement > 0 ? ((valeurBruteTotale - coutsFonctionnement) / coutsFonctionnement) * 100 : 0;
+  const ratioBeneficeCout = coutsFonctionnement > 0 ? valeurBruteTotale / coutsFonctionnement : valeurBruteTotale > 0 ? 5 : 0;
+  const levierFinancement = (Number(inputs.subventionRecue) || 0) > 0 ? valeurBruteTotale / Number(inputs.subventionRecue) : 0;
 
   return {
     valeurBenevole,
@@ -142,7 +91,6 @@ export function calculerValeurEconomique(inputs) {
     roi,
     ratioBeneficeCout,
     levierFinancement,
-    // Répartition pour le graphique (en %)
     repartition: [
       { nom: 'Bénévolat', valeur: valeurBenevole, couleur: '#1DB7AE' },
       { nom: 'Terrain évité', valeur: coutTerrainEvite, couleur: '#0E3A5D' },
@@ -154,29 +102,15 @@ export function calculerValeurEconomique(inputs) {
 // ─────────────────────────────────────────────
 // DIMENSION 2 — VALEUR SCIENTIFIQUE
 // ─────────────────────────────────────────────
-
-/**
- * Calcule la valeur des données produites (coût de remplacement institutionnel)
- */
 export function calculerValeurDonnees({ nombreObservationsValides }) {
-  return nombreObservationsValides * TAUX_REFERENCE.observationUnitaire;
+  return (Number(nombreObservationsValides) || 0) * TAUX_REFERENCE.observationUnitaire;
 }
 
-/**
- * Score composite de qualité scientifique (0–100)
- * Agrège couverture spatiale, conformité protocoles, intégration bases de données
- */
-export function calculerScoreScientifique({
-  pourcentageZonesNonCouvertes,
-  tauxConformiteProtocoles,
-  nombrePublications,
-  nombreObservationsValides,
-}) {
-  // Score pondéré sur 100
-  const scoreCouverture = Math.min(pourcentageZonesNonCouvertes, 100) * 0.35;
-  const scoreConformite = Math.min(tauxConformiteProtocoles, 100) * 0.40;
-  const scorePublications = Math.min(nombrePublications * 10, 25) * 0.15;
-  const scoreVolume = Math.min((nombreObservationsValides / 2000) * 100, 100) * 0.10;
+export function calculerScoreScientifique({ pourcentageZonesNonCouvertes, tauxConformiteProtocoles, nombrePublications, nombreObservationsValides }) {
+  const scoreCouverture = Math.min(Number(pourcentageZonesNonCouvertes) || 0, 100) * 0.35;
+  const scoreConformite = Math.min(Number(tauxConformiteProtocoles) || 0, 100) * 0.40;
+  const scorePublications = Math.min((Number(nombrePublications) || 0) * 10, 25) * 0.15;
+  const scoreVolume = Math.min(((Number(nombreObservationsValides) || 0) / 600) * 100, 100) * 0.10; // Ajusté à 600 observations pour être plus réaliste au QC
 
   return Math.round(scoreCouverture + scoreConformite + scorePublications + scoreVolume);
 }
@@ -188,11 +122,10 @@ export function calculerValeurScientifique(inputs) {
   return {
     valeurDonnees,
     scoreScientifique,
-    nombreObservationsValides: inputs.nombreObservationsValides,
-    tauxConformiteProtocoles: inputs.tauxConformiteProtocoles,
-    pourcentageZonesNonCouvertes: inputs.pourcentageZonesNonCouvertes,
-    // Indicateurs narratifs
-    densiteHebdomadaire: Math.round(inputs.nombreObservationsValides / 52),
+    nombreObservationsValides: Number(inputs.nombreObservationsValides) || 0,
+    tauxConformiteProtocoles: Number(inputs.tauxConformiteProtocoles) || 0,
+    pourcentageZonesNonCouvertes: Number(inputs.pourcentageZonesNonCouvertes) || 0,
+    densiteHebdomadaire: Math.round((Number(inputs.nombreObservationsValides) || 0) / 52),
     equivalentETPGouvernemental: (valeurDonnees / TAUX_REFERENCE.coutEquivalentGouvernemental).toFixed(2),
   };
 }
@@ -200,32 +133,18 @@ export function calculerValeurScientifique(inputs) {
 // ─────────────────────────────────────────────
 // DIMENSION 3 — VALEUR SOCIALE ET ÉDUCATIVE
 // ─────────────────────────────────────────────
-
-/**
- * Score d'impact social composite (0–100)
- */
-export function calculerScoreSocial({
-  tauxRetentionSaison,
-  scoreEfficaciteCitoyenne,
-  diversiteAge,
-  heuresFormation,
-  nombreParticipants,
-}) {
-  const scoreRetention = Math.min(tauxRetentionSaison, 100) * 0.30;
-  const scoreEfficacite = (scoreEfficaciteCitoyenne / 5) * 100 * 0.25;
-  const scoreDiversite = (diversiteAge / 5) * 100 * 0.20;
-  const scoreFormation = Math.min((heuresFormation / 30) * 100, 100) * 0.15;
-  const scorePortee = Math.min((nombreParticipants / 100) * 100, 100) * 0.10;
+export function calculerScoreSocial({ tauxRetentionSaison, scoreEfficaciteCitoyenne, diversiteAge, heuresFormation, nombreParticipants }) {
+  const scoreRetention = Math.min(Number(tauxRetentionSaison) || 0, 100) * 0.30;
+  const scoreEfficacite = ((Number(scoreEfficaciteCitoyenne) || 0) / 5) * 100 * 0.25;
+  const scoreDiversite = ((Number(diversiteAge) || 0) / 5) * 100 * 0.20;
+  const scoreFormation = Math.min(((Number(heuresFormation) || 0) / 30) * 100, 100) * 0.15;
+  const scorePortee = Math.min(((Number(nombreParticipants) || 0) / 100) * 100, 100) * 0.10;
 
   return Math.round(scoreRetention + scoreEfficacite + scoreDiversite + scoreFormation + scorePortee);
 }
 
-/**
- * Valeur monétaire des heures de formation dispensées
- */
 export function calculerValeurFormation({ heuresFormation, nombreParticipants, tauxHoraireBenevole }) {
-  // Coût de remplacement par un formateur professionnel (taux × 2)
-  return heuresFormation * nombreParticipants * (tauxHoraireBenevole * 0.5);
+  return (Number(heuresFormation) || 0) * (Number(nombreParticipants) || 0) * ((Number(tauxHoraireBenevole) || 25) * 0.5);
 }
 
 export function calculerValeurSociale(inputs) {
@@ -235,33 +154,23 @@ export function calculerValeurSociale(inputs) {
   return {
     scoreSocial,
     valeurFormation,
-    nombreParticipants: inputs.nombreParticipants,
-    tauxRetentionSaison: inputs.tauxRetentionSaison,
-    heuresFormation: inputs.heuresFormation,
-    scoreEfficaciteCitoyenne: inputs.scoreEfficaciteCitoyenne,
-    totalHeuresCitoyennes: inputs.nombreParticipants * inputs.heuresFormation,
+    nombreParticipants: Number(inputs.nombreParticipants) || 0,
+    tauxRetentionSaison: Number(inputs.tauxRetentionSaison) || 0,
+    heuresFormation: Number(inputs.heuresFormation) || 0,
+    scoreEfficaciteCitoyenne: Number(inputs.scoreEfficaciteCitoyenne) || 0,
+    totalHeuresCitoyennes: (Number(inputs.nombreParticipants) || 0) * (Number(inputs.heuresFormation) || 0),
   };
 }
 
 // ─────────────────────────────────────────────
-// DIMENSION 4 — VALEUR POLITIQUE ET INSTITUTIONNELLE
+// DIMENSION 4 — VALEUR POLITIQUE
 // ─────────────────────────────────────────────
-
-/**
- * Score d'influence politique composite (0–100)
- */
-export function calculerScorePolitique({
-  nombreReferencesOfficielle,
-  nombreDecisionsInfluencees,
-  nombrePartenariatsFormels,
-  nombreArticlesMedias,
-  nombreInstancesGouvernance,
-}) {
-  const scoreRefs = Math.min(nombreReferencesOfficielle * 8, 30) * (30 / 30);
-  const scoreDecisions = Math.min(nombreDecisionsInfluencees * 15, 30) * (30 / 30);
-  const scorePartenariats = Math.min(nombrePartenariatsFormels * 5, 20) * (20 / 20);
-  const scoreMedias = Math.min(nombreArticlesMedias * 2, 10) * (10 / 10);
-  const scoreInstances = Math.min(nombreInstancesGouvernance * 5, 10) * (10 / 10);
+export function calculerScorePolitique({ nombreReferencesOfficielle, nombreDecisionsInfluencees, nombrePartenariatsFormels, nombreArticlesMedias, nombreInstancesGouvernance }) {
+  const scoreRefs = Math.min((Number(nombreReferencesOfficielle) || 0) * 8, 30);
+  const scoreDecisions = Math.min((Number(nombreDecisionsInfluencees) || 0) * 15, 30);
+  const scorePartenariats = Math.min((Number(nombrePartenariatsFormels) || 0) * 5, 20);
+  const scoreMedias = Math.min((Number(nombreArticlesMedias) || 0) * 2, 10);
+  const scoreInstances = Math.min((Number(nombreInstancesGouvernance) || 0) * 5, 10);
 
   return Math.round(scoreRefs + scoreDecisions + scorePartenariats + scoreMedias + scoreInstances);
 }
@@ -271,38 +180,27 @@ export function calculerValeurPolitique(inputs) {
 
   return {
     scorePolitique,
-    nombreReferencesOfficielle: inputs.nombreReferencesOfficielle,
-    nombreDecisionsInfluencees: inputs.nombreDecisionsInfluencees,
-    nombrePartenariatsFormels: inputs.nombrePartenariatsFormels,
-    nombreArticlesMedias: inputs.nombreArticlesMedias,
-    nombreInstancesGouvernance: inputs.nombreInstancesGouvernance,
-    // Portée médiatique estimée (lecteurs)
-    porteeMediasEstimee: inputs.nombreArticlesMedias * 4500,
+    nombreReferencesOfficielle: Number(inputs.nombreReferencesOfficielle) || 0,
+    nombreDecisionsInfluencees: Number(inputs.nombreDecisionsInfluencees) || 0,
+    nombrePartenariatsFormels: Number(inputs.nombrePartenariatsFormels) || 0,
+    nombreArticlesMedias: Number(inputs.nombreArticlesMedias) || 0,
+    nombreInstancesGouvernance: Number(inputs.nombreInstancesGouvernance) || 0,
+    porteeMediasEstimee: (Number(inputs.nombreArticlesMedias) || 0) * 4500,
   };
 }
 
 // ─────────────────────────────────────────────
 // CALCUL GLOBAL — SCORE COMPOSITE D'IMPACT
 // ─────────────────────────────────────────────
-
-/**
- * Score d'impact global pondéré (0–100)
- * Pondération basée sur les priorités stratégiques CEQ
- */
-export function calculerScoreImpactGlobal({ scoreScientifique, scoreSocial, scorePolitique, roi }) {
-  const roiNormalise = Math.min(roi / 10, 100); // ROI > 1000% = score max
-
+export function calculerScoreImpactGlobal({ scoreScientifique, scoreSocial, scorePolitique, scoreEconomique }) {
   return Math.round(
     scoreScientifique * 0.30 +
     scoreSocial * 0.25 +
     scorePolitique * 0.25 +
-    roiNormalise * 0.20
+    scoreEconomique * 0.20
   );
 }
 
-/**
- * Interprète le score global et retourne un niveau d'impact
- */
 export function interpreterScore(score) {
   if (score >= 80) return { niveau: 'Exceptionnel', couleur: '#059669', emoji: '🌟' };
   if (score >= 65) return { niveau: 'Élevé', couleur: '#1DB7AE', emoji: '💧' };
@@ -311,35 +209,24 @@ export function interpreterScore(score) {
   return { niveau: 'À renforcer', couleur: '#DC2626', emoji: '⚠️' };
 }
 
-// ─────────────────────────────────────────────
-// FONCTION PRINCIPALE — CALCUL COMPLET
-// ─────────────────────────────────────────────
-
-/**
- * Calcule toutes les dimensions de valeur d'un seul coup
- * @param {Object} inputs — toutes les variables du formulaire
- * @returns {Object} — résultats complets par dimension + score global
- */
 export function calculerTout(inputs) {
   const economique = calculerValeurEconomique(inputs);
   const scientifique = calculerValeurScientifique(inputs);
   const sociale = calculerValeurSociale(inputs);
   const politique = calculerValeurPolitique(inputs);
 
+  // Normalisation du score économique basée sur le ratio Bénéfice-Coût (1 = 40%, 3 = 100%)
+  const scoreEconomiqueNormalise = Math.min((economique.ratioBeneficeCout / 3) * 100, 100);
+
   const scoreImpactGlobal = calculerScoreImpactGlobal({
     scoreScientifique: scientifique.scoreScientifique,
     scoreSocial: sociale.scoreSocial,
     scorePolitique: politique.scorePolitique,
-    roi: economique.roi,
+    scoreEconomique: scoreEconomiqueNormalise,
   });
 
   const interpretation = interpreterScore(scoreImpactGlobal);
-
-  // Valeur totale tous types confondus
-  const valeurTotaleElargie =
-    economique.valeurBruteTotale +
-    scientifique.valeurDonnees +
-    sociale.valeurFormation;
+  const valeurTotaleElargie = economique.valeurBruteTotale + scientifique.valeurDonnees + sociale.valeurFormation;
 
   return {
     economique,
@@ -349,14 +236,12 @@ export function calculerTout(inputs) {
     scoreImpactGlobal,
     interpretation,
     valeurTotaleElargie,
-    // Données pour le radar chart des 4 dimensions
     radarData: [
-      { dimension: 'Économique', score: Math.min(economique.roi / 10, 100), fullMark: 100 },
+      { dimension: 'Économique', score: Math.round(scoreEconomiqueNormalise), fullMark: 100 },
       { dimension: 'Scientifique', score: scientifique.scoreScientifique, fullMark: 100 },
       { dimension: 'Sociale', score: sociale.scoreSocial, fullMark: 100 },
       { dimension: 'Politique', score: politique.scorePolitique, fullMark: 100 },
     ],
-    // Données pour le graphique de valeur totale élargie
     valeurEtendueData: [
       { nom: 'Bénévolat', valeur: economique.valeurBenevole },
       { nom: 'Terrain évité', valeur: economique.coutTerrainEvite },
@@ -367,13 +252,6 @@ export function calculerTout(inputs) {
   };
 }
 
-// ─────────────────────────────────────────────
-// UTILITAIRES DE FORMATAGE
-// ─────────────────────────────────────────────
-
-/**
- * Formate un montant en dollars canadiens
- */
 export function formatCAD(montant) {
   return new Intl.NumberFormat('fr-CA', {
     style: 'currency',
@@ -382,9 +260,6 @@ export function formatCAD(montant) {
   }).format(montant);
 }
 
-/**
- * Formate un nombre avec séparateur de milliers (fr-CA)
- */
 export function formatNombre(nombre, decimales = 0) {
   return new Intl.NumberFormat('fr-CA', {
     minimumFractionDigits: decimales,
