@@ -736,7 +736,7 @@ export default function PageCalculateur() {
               ['Retour sur investissement (ROI)', `${formatNombre(economique.roi, 0)} %`],
               ['Ratio bénéfice-coût', `${economique.ratioBeneficeCout.toFixed(2)} : 1`],
               ['Levier de financement', `${economique.levierFinancement.toFixed(2)} ×`],
-              ['Score d'impact global', `${scoreImpactGlobal}/100 — ${interpretation.niveau}`],
+              ["Score d'impact global", `${scoreImpactGlobal}/100 — ${interpretation.niveau}`],
               ['Score scientifique', `${scientifique.scoreScientifique}/100`],
               ['Score social', `${sociale.scoreSocial}/100`],
               ['Score politique', `${politique.scorePolitique}/100`],
